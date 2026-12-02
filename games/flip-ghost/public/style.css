@@ -1,0 +1,136 @@
+/* Flip Ghost page styles. Theme colours match COLOURS in public/src/render.js. */
+
+:root {
+  --sky: #000000;
+  --ghost: #f4f4fa;
+  --score: #ff7518;
+  --power-ready: #39ff88;
+  --power-cooldown: #6b6b78;
+  --power-active: #7ff7ff;
+  --note: #c8c2b4;
+  --danger: #ff2a2a;
+  --ask: #ffd23f;
+  --focus: #ffd23f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--sky);
+  color: var(--ghost);
+  font-family: monospace;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+#game {
+  display: block;
+  width: min(100vw - 32px, 480px);
+  height: auto;
+  aspect-ratio: 480 / 640;
+  max-height: calc(100vh - 140px);
+  background: var(--sky);
+  border: 1px solid var(--note);
+  image-rendering: auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+button {
+  font: inherit;
+  color: var(--ghost);
+  background: #15151d;
+  border: 2px solid var(--note);
+  border-radius: 4px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ghost);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  color: var(--power-cooldown);
+  border-color: var(--power-cooldown);
+  cursor: not-allowed;
+}
+
+#power-button[data-state='ready'] {
+  color: var(--power-ready);
+  border-color: var(--power-ready);
+}
+
+#power-button[data-state='active'] {
+  color: var(--power-active);
+  border-color: var(--power-active);
+}
+
+#power-button[data-state='cooldown'] {
+  color: var(--power-cooldown);
+}
+
+/* Status line under the canvas. aria-live announces power changes. */
+#status {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--note);
+  text-align: center;
+  font-size: 14px;
+}
+
+#status[data-kind='danger'] {
+  color: var(--danger);
+}
+
+#status[data-kind='ask'] {
+  color: var(--ask);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reduced motion: no screen shake, no moving fog, no glow pulse.
+   render.js already reads prefers-reduced-motion for the fog and shake.
+   These rules stop CSS transitions from animating the page too. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
