@@ -80,6 +80,18 @@ describe('input: Escape and Enter by mode', () => {
   });
 });
 
+describe('input: pointer flip (R1.1)', () => {
+  it('a pointerdown on the canvas calls onFlip once', () => {
+    const pointerTarget = new EventTarget();
+    const onFlip = vi.fn();
+    const dispose = attachInput({ keyTarget: new EventTarget(), pointerTarget }, { onFlip });
+
+    pointerTarget.dispatchEvent(new Event('pointerdown'));
+    expect(onFlip).toHaveBeenCalledTimes(1);
+    dispose();
+  });
+});
+
 describe('input: visibility pause (R6.4)', () => {
   it('calls onPause when the document becomes hidden', () => {
     const doc = new EventTarget();
