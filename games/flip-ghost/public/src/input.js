@@ -2,8 +2,9 @@
 // Maps browser events to callbacks. It never reads or changes engine state.
 // The caller decides what each callback means in the current game mode.
 //
-// Keys: Space and ArrowUp flip, P uses the superpower, Escape pauses,
-// Enter resumes or restarts (the caller decides which), M toggles sound.
+// Keys: Space and ArrowUp flip, P uses the superpower, M toggles sound.
+// Escape and Enter depend on the game mode, which the caller reports through
+// getMode(): playing pauses, paused resumes, gameover restarts (Enter only).
 // A pointer down on the canvas flips. Hiding the tab calls onPause.
 
 const FLIP_KEYS = new Set(['Space', 'ArrowUp']);
@@ -14,20 +15,32 @@ const FLIP_KEYS = new Set(['Space', 'ArrowUp']);
  * @param {EventTarget} env.keyTarget where key events are listened for (the window)
  * @param {EventTarget} [env.pointerTarget] element that flips on pointer down (the canvas)
  * @param {Document} [env.doc] document, for visibilitychange
+ * @param {() => string} [env.getMode] returns the current mode: ready, playing, paused or gameover.
+ *   Escape and Enter need it to know whether to pause, resume or restart. Without it they do nothing.
  * @param {{
  *   onFlip?: () => void,
  *   onPower?: () => void,
  *   onPause?: () => void,
+ *   onResume?: () => void,
  *   onRestart?: () => void,
  *   onMute?: () => void,
  * }} handlers callbacks; any that is missing is skipped
  * @returns {() => void} dispose function
  */
-export function attachInput({ keyTarget, pointerTarget = null, doc = null }, handlers = {}) {
+export function attachInput({ keyTarget, pointerTarget = null, doc = null, getMode = null }, handlers = {}) {
   const call = (name) => {
     const fn = handlers[name];
     if (typeof fn === 'function') fn();
   };
+
+  const mode = () => (typeof getMode === 'function' ? getMode() : null);
+
+  // playing pauses and paused resumes. Other modes do nothing.
+  function pauseOrResume() {
+    const m = mode();
+    if (m === 'playing') call('onPause');
+    else if (m === 'paused') call('onResume');
+  }
 
   function onKeyDown(e) {
     // Focused buttons already turn Space and Enter into clicks. Do not also act on them.
@@ -46,10 +59,11 @@ export function attachInput({ keyTarget, pointerTarget = null, doc = null }, han
         call('onPower');
         break;
       case 'Escape':
-        call('onPause');
+        pauseOrResume();
         break;
       case 'Enter':
-        call('onRestart');
+        if (mode() === 'gameover') call('onRestart');
+        else pauseOrResume();
         break;
       case 'KeyM':
         call('onMute');
