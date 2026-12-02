@@ -55,16 +55,23 @@ describe('input: Escape and Enter by mode', () => {
     });
   }
 
-  it('Space flips in every mode, and P and M reach their callbacks', () => {
+  it('Space flips in ready, playing and paused, and restarts in gameover (R6.3)', () => {
     handlers.onPower = vi.fn();
     handlers.onMute = vi.fn();
     dispose();
     dispose = attachInput({ keyTarget, getMode: () => mode }, handlers);
-    for (const m of ['ready', 'playing', 'paused', 'gameover']) {
+    for (const m of ['ready', 'playing', 'paused']) {
       mode = m;
       keyTarget.dispatchEvent(keyEvent('Space'));
     }
-    expect(handlers.onFlip).toHaveBeenCalledTimes(4);
+    expect(handlers.onFlip).toHaveBeenCalledTimes(3);
+    expect(handlers.onRestart).not.toHaveBeenCalled();
+
+    mode = 'gameover';
+    keyTarget.dispatchEvent(keyEvent('Space'));
+    expect(handlers.onRestart).toHaveBeenCalledTimes(1);
+    expect(handlers.onFlip).toHaveBeenCalledTimes(3);
+
     keyTarget.dispatchEvent(keyEvent('KeyP'));
     keyTarget.dispatchEvent(keyEvent('KeyM'));
     expect(handlers.onPower).toHaveBeenCalledTimes(1);

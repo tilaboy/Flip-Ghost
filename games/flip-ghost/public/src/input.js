@@ -2,7 +2,7 @@
 // Maps browser events to callbacks. It never reads or changes engine state.
 // The caller decides what each callback means in the current game mode.
 //
-// Keys: Space and ArrowUp flip, P uses the superpower, M toggles sound.
+// Keys: Space and ArrowUp flip, except Space restarts in gameover. P uses the superpower, M toggles sound.
 // Escape and Enter depend on the game mode, which the caller reports through
 // getMode(): playing pauses, paused resumes, gameover restarts (Enter only).
 // A pointer down on the canvas flips. Hiding the tab calls onPause.
@@ -49,6 +49,12 @@ export function attachInput({ keyTarget, pointerTarget = null, doc = null, getMo
     // Holding a key repeats keydown. Act once per press.
     if (e.repeat) return;
 
+    // Space restarts from gameover. Every other mode, and ArrowUp, flip.
+    if (e.code === 'Space' && mode() === 'gameover') {
+      e.preventDefault();
+      call('onRestart');
+      return;
+    }
     if (FLIP_KEYS.has(e.code)) {
       e.preventDefault();
       call('onFlip');
