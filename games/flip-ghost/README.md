@@ -5,7 +5,8 @@ course, and press the superpower to pass through obstacles for a short time.
 
 ## How to run
 
-Requires Node.js 18 or newer. No runtime packages are needed.
+Requires Node.js 18 or newer, the range the test runner (vitest 2) supports.
+The server itself uses only Node built-ins, so no runtime packages are needed.
 
 ```sh
 cd games/flip-ghost
