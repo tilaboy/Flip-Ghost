@@ -44,6 +44,9 @@ export function createEngine({ seed = 1 } = {}) {
     time: 0,
     rng: createRng(seed),
     deathReason: null,
+    // True when phase mode ended while the ghost overlapped an obstacle (R5.9).
+    // Only then does the grace keep collisions off.
+    graceOverlap: false,
   };
   return state;
 }
@@ -102,6 +105,7 @@ export function restart(state) {
   state.time = 0;
   state.rng = createRng(state.seed);
   state.deathReason = null;
+  state.graceOverlap = false;
 }
 
 /**
@@ -114,14 +118,20 @@ export function restart(state) {
 export function step(state) {
   if (state.mode !== 'playing') return;
 
+  const wasActive = state.power.state === 'active';
   tick(state.power, STEP);
   state.time += STEP;
+  if (!isPhasing(state.power)) state.graceOverlap = false;
 
   moveGhost(state);
   updateWorld(state.world, STEP, state.rng);
   scoreObstacles(state);
 
-  const phasing = isPhasing(state.power);
+  // R5.9: the grace starts only when phase mode ends with the ghost inside an obstacle.
+  const phaseEnded = wasActive && state.power.state !== 'active';
+  if (phaseEnded) state.graceOverlap = hitsObstacle(state);
+
+  const phasing = state.power.state === 'active' || (state.graceOverlap && isPhasing(state.power));
   if (!phasing && outOfBounds(state.ghost)) {
     die(state, 'bounds');
     return;

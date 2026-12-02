@@ -255,6 +255,53 @@ describe('engine: superpower (R5.1, R5.7)', () => {
   });
 });
 
+describe('engine: phase end and collision (R5.3, R5.9)', () => {
+  // Steps until phase mode ends. `beforeStep` runs first on each step. The ghost is held
+  // at mid-height so the phase-end step itself does not hit the bounds.
+  function runToPhaseEnd(s, beforeStep = () => {}) {
+    for (let i = 0; i < 700 && s.power.state === 'active'; i++) {
+      s.ghost.y = START_Y;
+      s.ghost.vy = 0;
+      beforeStep();
+      step(s);
+    }
+    expect(s.power.state).toBe('cooldown');
+  }
+
+  it('applies collision on the step after phase ends when the ghost did not overlap', () => {
+    const s = createEngine();
+    flip(s);
+    usePower(s);
+    runToPhaseEnd(s);
+    expect(s.mode).toBe('playing');
+    // Grace is skipped: the obstacle lands on the ghost after phase ended without overlap.
+    s.world.obstacles.push(blockingObstacle());
+    s.ghost.y = START_Y;
+    s.ghost.vy = 0;
+    step(s);
+    expect(s.mode).toBe('gameover');
+    expect(s.deathReason).toBe('obstacle');
+  });
+
+  it('keeps collisions off during the grace when the ghost overlapped at phase end', () => {
+    const s = createEngine();
+    flip(s);
+    usePower(s);
+    // Keep an obstacle on the ghost for every phase step, so it overlaps at phase end.
+    runToPhaseEnd(s, () => {
+      s.world.obstacles = [blockingObstacle()];
+    });
+    expect(s.power.graceLeft).toBeGreaterThan(0);
+    // The ghost is still inside the obstacle, so the grace runs and nothing ends the run.
+    for (let i = 0; i < 5 && s.power.graceLeft > 0; i++) {
+      s.ghost.y = START_Y;
+      s.ghost.vy = 0;
+      step(s);
+    }
+    expect(s.mode).toBe('playing');
+  });
+});
+
 describe('engine: pause and resume (R6.1, R6.2)', () => {
   it('pauses only from playing and resumes only from paused', () => {
     const s = createEngine();
