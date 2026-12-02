@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flip Ghost</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1 class="sr-only">Flip Ghost</h1>
+    <canvas id="game" width="480" height="640" tabindex="0"
+            aria-label="Flip Ghost game. Space or tap flips the ghost. E uses the phase power."></canvas>
+    <div class="controls">
+      <button type="button" id="power-button" data-state="ready" disabled>Phase power: ready</button>
+      <button type="button" id="restart-button">Restart</button>
+    </div>
+    <p id="status" aria-live="polite" data-kind=""></p>
+    <p class="sr-only">
+      Keys: Space flips. E uses the phase power. Escape or P pauses and resumes.
+      Enter restarts after game over.
+    </p>
+    <script type="module">
+      import { mount } from './src/main.js';
+      mount(document, window);
+    </script>
+  </body>
+</html>
